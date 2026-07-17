@@ -1,0 +1,12 @@
+# Database
+db/
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Operating System Files
+.DS_Store
+Thumbs.db
