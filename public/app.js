@@ -3,7 +3,7 @@
 // ==========================================================================
 
 // Constants
-const API_URL = ''; // Same origin
+const API_URL = window.location.protocol === 'file:' ? 'http://localhost:8000' : '';
 const EARNING_CATEGORIES = ['Sales', 'Consulting', 'Investments', 'Freelance', 'Refunds', 'Rental Income', 'Other Earning'];
 const SPENDING_CATEGORIES = ['Inventory', 'Rent', 'Utilities', 'Salaries', 'Marketing', 'Software/SaaS', 'Office Supplies', 'Taxes', 'Travel', 'Insurance', 'Other Spending'];
 
