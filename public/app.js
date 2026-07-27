@@ -1,14 +1,13 @@
 // ==========================================================================
-// BIZLEDGER FRONTEND CONTROLLER (app.js)
+// TRAKER FINTECH DASHBOARD CONTROLLER (app.js)
 // ==========================================================================
 
-// Constants
 const API_URL = window.location.protocol === 'file:' ? 'http://localhost:8000' : '';
 const EARNING_CATEGORIES = ['Sales', 'Consulting', 'Investments', 'Freelance', 'Refunds', 'Rental Income', 'Other Earning'];
 const SPENDING_CATEGORIES = ['Inventory', 'Rent', 'Utilities', 'Salaries', 'Marketing', 'Software/SaaS', 'Office Supplies', 'Taxes', 'Travel', 'Insurance', 'Other Spending'];
 
 const CHART_PALETTE = [
-    '#8b5cf6', // Violet
+    '#6366f1', // Electric Indigo
     '#10b981', // Emerald
     '#3b82f6', // Blue
     '#f59e0b', // Amber
@@ -38,10 +37,7 @@ let state = {
     }
 };
 
-// ==========================================================================
-// INITIALIZATION & EVENT REGISTER
-// ==========================================================================
-
+// Initialize
 document.addEventListener('DOMContentLoaded', () => {
     initApp();
 });
@@ -53,7 +49,7 @@ async function initApp() {
         dateInput.value = new Date().toISOString().split('T')[0];
     }
 
-    // Initialize category datalist suggestions
+    // Initialize category datalist
     updateCategoryDatalist('earning');
 
     // Attach Event Listeners
@@ -62,11 +58,20 @@ async function initApp() {
     // Check auth status
     await checkAuth();
 
-    // Load transactions and render
+    // Load transactions
     await loadTransactions();
 }
 
 function setupEventListeners() {
+    // Global Keyboard Shortcut: Ctrl+K / Cmd+K focus search
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.focus();
+        }
+    });
+
     // Form toggle between Earning / Spending
     const toggleRadios = document.querySelectorAll('input[name="tx-type"]');
     toggleRadios.forEach(radio => {
@@ -77,7 +82,21 @@ function setupEventListeners() {
 
     // Transaction form submission
     const txForm = document.getElementById('transaction-form');
-    txForm.addEventListener('submit', handleTransactionSubmit);
+    if (txForm) {
+        txForm.addEventListener('submit', handleTransactionSubmit);
+    }
+
+    // Quick Add button scroll & focus
+    const quickAddBtn = document.getElementById('quick-add-btn');
+    if (quickAddBtn) {
+        quickAddBtn.addEventListener('click', () => {
+            const amountInput = document.getElementById('tx-amount');
+            if (amountInput) {
+                amountInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                amountInput.focus();
+            }
+        });
+    }
 
     // Filter changes
     document.getElementById('filter-type').addEventListener('change', (e) => {
@@ -95,7 +114,7 @@ function setupEventListeners() {
         renderDashboard();
     });
 
-    // Chart toggle tabs
+    // Chart tabs
     const chartTabs = document.querySelectorAll('.chart-tab');
     chartTabs.forEach(tab => {
         tab.addEventListener('click', (e) => {
@@ -111,11 +130,20 @@ function setupEventListeners() {
         });
     });
 
-    // Calculator toggle
+    // Calculator toggle (both form icon and sidebar link)
     const calcCard = document.getElementById('calculator-card');
-    document.getElementById('calc-toggle-btn').addEventListener('click', () => {
+    const calcToggleBtn = document.getElementById('calc-toggle-btn');
+    const sidebarCalcBtn = document.getElementById('sidebar-calc-btn');
+
+    const toggleCalc = () => {
         calcCard.classList.toggle('collapsed');
-    });
+        if (!calcCard.classList.contains('collapsed')) {
+            calcCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    };
+
+    if (calcToggleBtn) calcToggleBtn.addEventListener('click', toggleCalc);
+    if (sidebarCalcBtn) sidebarCalcBtn.addEventListener('click', toggleCalc);
 
     document.getElementById('calc-close-btn').addEventListener('click', () => {
         calcCard.classList.add('collapsed');
@@ -125,34 +153,33 @@ function setupEventListeners() {
     const calcBtns = document.querySelectorAll('.btn-calc');
     calcBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
-            handleCalculatorInput(e.target.dataset.val);
+            const val = e.target.dataset.val || e.target.parentElement.dataset.val;
+            handleCalculatorInput(val);
         });
     });
 
-    // Calculator Apply Result
     document.getElementById('calc-apply-btn').addEventListener('click', applyCalculatorResult);
 
-    // Auth modal open/close
+    // Auth modal controls
     const authBtn = document.getElementById('auth-btn');
+    const sidebarAuthLink = document.getElementById('sidebar-auth-link');
     const authModal = document.getElementById('auth-modal');
     const modalClose = document.getElementById('modal-close');
 
-    authBtn.addEventListener('click', () => {
-        showAuthModal(true);
-    });
+    if (authBtn) authBtn.addEventListener('click', () => showAuthModal(true));
+    if (sidebarAuthLink) {
+        sidebarAuthLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showAuthModal(true);
+        });
+    }
+    if (modalClose) modalClose.addEventListener('click', () => showAuthModal(false));
 
-    modalClose.addEventListener('click', () => {
-        showAuthModal(false);
-    });
-
-    // Close modal clicking outside card
     authModal.addEventListener('click', (e) => {
-        if (e.target === authModal) {
-            showAuthModal(false);
-        }
+        if (e.target === authModal) showAuthModal(false);
     });
 
-    // Auth modal tab toggles
+    // Auth tabs
     const toggleSignin = document.getElementById('toggle-signin');
     const toggleRegister = document.getElementById('toggle-register');
     const authForm = document.getElementById('auth-form');
@@ -160,10 +187,9 @@ function setupEventListeners() {
     toggleSignin.addEventListener('click', () => {
         toggleSignin.classList.add('active');
         toggleRegister.classList.remove('active');
-        document.getElementById('modal-title').textContent = "Sign In to BizLedger";
+        document.getElementById('modal-title').textContent = "Sign In to Traker";
         document.getElementById('modal-subtitle').textContent = "Sync your ledger data to the cloud securely.";
         document.getElementById('auth-submit-btn').querySelector('span').textContent = "Sign In";
-        document.getElementById('auth-submit-btn').querySelector('i').className = "fa-solid fa-arrow-right-to-bracket";
         clearAuthErrors();
     });
 
@@ -173,20 +199,12 @@ function setupEventListeners() {
         document.getElementById('modal-title').textContent = "Create Account";
         document.getElementById('modal-subtitle').textContent = "Register with your email to back up data.";
         document.getElementById('auth-submit-btn').querySelector('span').textContent = "Create Account";
-        document.getElementById('auth-submit-btn').querySelector('i').className = "fa-solid fa-user-plus";
         clearAuthErrors();
     });
 
-    // Auth form submit
-    authForm.addEventListener('submit', handleAuthSubmit);
-
-    // Logout button
+    if (authForm) authForm.addEventListener('submit', handleAuthSubmit);
     document.getElementById('logout-btn').addEventListener('click', handleLogout);
 }
-
-// ==========================================================================
-// CORE API & DATA UTILITIES
-// ==========================================================================
 
 // Helper headers
 function getHeaders() {
@@ -197,7 +215,7 @@ function getHeaders() {
     return headers;
 }
 
-// Verify authorization token
+// Check Auth Status
 async function checkAuth() {
     if (!state.token) {
         setAuthState(null);
@@ -218,10 +236,9 @@ async function checkAuth() {
             }
         }
     } catch (e) {
-        console.error("Auth check failed:", e);
+        console.error("Auth check error:", e);
     }
     
-    // Invalid/expired token
     localStorage.removeItem('bizledger_token');
     state.token = null;
     setAuthState(null);
@@ -234,6 +251,9 @@ function setAuthState(user) {
     const authBtn = document.getElementById('auth-btn');
     const userProfile = document.getElementById('user-profile');
     const userEmail = document.getElementById('user-email');
+    
+    const sidebarEmail = document.getElementById('sidebar-user-email');
+    const sidebarRole = document.getElementById('sidebar-user-role');
 
     if (user) {
         // Logged In
@@ -243,16 +263,22 @@ function setAuthState(user) {
         authBtn.classList.add('hidden');
         userProfile.classList.remove('hidden');
         userEmail.textContent = user.email;
+
+        sidebarEmail.textContent = user.email;
+        sidebarRole.textContent = "Cloud Account Verified";
     } else {
-        // Offline / Guest Mode
+        // Guest Mode
         syncStatus.className = 'status-pill offline';
-        syncText.textContent = "Guest Mode (Local)";
+        syncText.textContent = "Guest Mode";
         authBtn.classList.remove('hidden');
         userProfile.classList.add('hidden');
+
+        sidebarEmail.textContent = "Guest User";
+        sidebarRole.textContent = "Offline Local Mode";
     }
 }
 
-// Load transactions list (from API or LocalStorage)
+// Load transactions list
 async function loadTransactions() {
     if (state.user) {
         try {
@@ -264,24 +290,20 @@ async function loadTransactions() {
             if (response.ok) {
                 const data = await response.json();
                 state.transactions = data.transactions;
-            } else {
-                console.error("Failed to load cloud transactions");
             }
         } catch (e) {
-            console.error("Cloud connection failed. Falling back to local copy.", e);
+            console.error("Cloud fetch failed, fallback to local", e);
         }
     } else {
-        // Load Guest Transactions
         const local = localStorage.getItem('bizledger_guest_txs');
         state.transactions = local ? JSON.parse(local) : [];
     }
 
-    // Refresh display
     renderDashboard();
     populateCategoryFilters();
 }
 
-// Sync guest transactions to database
+// Sync guest data
 async function syncGuestTransactions() {
     const local = localStorage.getItem('bizledger_guest_txs');
     if (!local) return;
@@ -298,28 +320,22 @@ async function syncGuestTransactions() {
 
         if (response.ok) {
             const data = await response.json();
-            // Server returns merged list
             state.transactions = data.transactions;
-            // Clear guest records
             localStorage.removeItem('bizledger_guest_txs');
-            console.log("Offline records merged successfully!");
         }
     } catch (e) {
-        console.error("Failed to sync guest transactions to cloud:", e);
+        console.error("Failed to sync guest transactions", e);
     }
 }
 
-// ==========================================================================
-// RENDER CONTROLLER
-// ==========================================================================
-
+// Render Dashboard
 function renderDashboard() {
     calculateMetrics();
     renderLedgerTable();
     renderCharts();
 }
 
-// Recalculate summary metrics cards
+// Calculate Summary Cards
 function calculateMetrics() {
     let earningsSum = 0;
     let spendingsSum = 0;
@@ -339,21 +355,19 @@ function calculateMetrics() {
     document.getElementById('total-earnings').textContent = formatCurrency(earningsSum);
     document.getElementById('total-spendings').textContent = formatCurrency(spendingsSum);
 
-    // Apply color class to balance
-    const balCard = document.querySelector('.card-balance');
+    const balElem = document.getElementById('total-balance');
     if (netBalance < 0) {
-        balCard.style.color = '#f43f5e';
+        balElem.style.color = '#f43f5e';
     } else {
-        balCard.style.color = '';
+        balElem.style.color = '';
     }
 }
 
-// Render ledger history table
+// Render Ledger Table
 function renderLedgerTable() {
     const tbody = document.getElementById('ledger-rows');
     tbody.innerHTML = '';
 
-    // Filter transactions
     const filtered = state.transactions.filter(tx => {
         const matchesType = state.filters.type === 'all' || tx.type === state.filters.type;
         const matchesCategory = state.filters.category === 'all' || tx.category === state.filters.category;
@@ -405,14 +419,11 @@ function renderLedgerTable() {
     });
 }
 
-// Populate Category Filter selection options
 function populateCategoryFilters() {
     const catSelect = document.getElementById('filter-category');
     const selectedVal = catSelect.value;
     
     catSelect.innerHTML = '<option value="all">All Categories</option>';
-    
-    // Find all unique categories currently used
     const categories = [...new Set(state.transactions.map(tx => tx.category))].sort();
     
     categories.forEach(cat => {
@@ -422,7 +433,6 @@ function populateCategoryFilters() {
         catSelect.appendChild(option);
     });
 
-    // Re-select previous value if still exists
     if (categories.includes(selectedVal)) {
         catSelect.value = selectedVal;
     } else {
@@ -431,9 +441,9 @@ function populateCategoryFilters() {
     }
 }
 
-// Dynamic dropdown recommendations for form input
 function updateCategoryDatalist(type) {
     const list = document.getElementById('category-options');
+    if (!list) return;
     list.innerHTML = '';
     
     const categories = type === 'earning' ? EARNING_CATEGORIES : SPENDING_CATEGORIES;
@@ -444,10 +454,7 @@ function updateCategoryDatalist(type) {
     });
 }
 
-// ==========================================================================
-// CHART GENERATORS (DYNAMIC SVG)
-// ==========================================================================
-
+// Chart Rendering
 function renderCharts() {
     if (state.activeChart === 'categories') {
         renderCategoryDonutChart();
@@ -456,24 +463,21 @@ function renderCharts() {
     }
 }
 
-// Render Donut Chart for Categories
 function renderCategoryDonutChart() {
     const svg = document.getElementById('category-donut-chart');
     const legend = document.getElementById('category-legend');
     const centerVal = document.getElementById('donut-center-val');
     
+    if (!svg || !legend) return;
     svg.innerHTML = '';
     legend.innerHTML = '';
 
-    // Calculate category values for active type (or all if filtered)
-    // We will base the category donut on the type selected in transaction-form toggle for high relevance
     const selectedFormType = document.querySelector('input[name="tx-type"]:checked').value;
     const formTypeTitle = selectedFormType.charAt(0).toUpperCase() + selectedFormType.slice(1);
     document.querySelector('.donut-title').textContent = formTypeTitle;
 
     const dataTxs = state.transactions.filter(tx => tx.type === selectedFormType);
     
-    // Group transactions by category
     const catGroups = {};
     let totalAmt = 0;
     
@@ -486,55 +490,45 @@ function renderCategoryDonutChart() {
     centerVal.textContent = formatCurrency(totalAmt);
 
     if (totalAmt === 0) {
-        // Render dummy circle for empty data
-        svg.innerHTML = `
-            <circle cx="100" cy="100" r="60" fill="transparent" stroke="#1e293b" stroke-width="12" />
-        `;
+        svg.innerHTML = `<circle cx="100" cy="100" r="60" fill="transparent" stroke="#161f30" stroke-width="14" />`;
         legend.innerHTML = `
             <div class="legend-item" style="grid-column: 1 / span 2; text-align: center; justify-content: center; width: 100%;">
-                <span>No ${selectedFormType} transactions found.</span>
+                <span>No ${selectedFormType} data yet</span>
             </div>
         `;
         return;
     }
 
     const categoriesSorted = Object.entries(catGroups).sort((a, b) => b[1] - a[1]);
-    
     let cumPercentage = 0;
     const radius = 60;
-    const circum = 2 * Math.PI * radius; // ~377
+    const circum = 2 * Math.PI * radius;
 
     categoriesSorted.forEach(([category, amt], index) => {
         const color = CHART_PALETTE[index % CHART_PALETTE.length];
         const percentage = (amt / totalAmt) * 100;
-        
-        // Donut circle slice length
         const sliceLength = circum * (percentage / 100);
-        const rotationAngle = (cumPercentage * 3.6) - 90; // Rotate starting point, subtract 90deg to start at 12 o'clock
+        const rotationAngle = (cumPercentage * 3.6) - 90;
 
-        // Add SVG circle path
         const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circle.setAttribute('cx', '100');
         circle.setAttribute('cy', '100');
         circle.setAttribute('r', radius.toString());
         circle.setAttribute('fill', 'transparent');
         circle.setAttribute('stroke', color);
-        circle.setAttribute('stroke-width', '12');
+        circle.setAttribute('stroke-width', '14');
         circle.setAttribute('stroke-dasharray', `${sliceLength} ${circum}`);
         circle.setAttribute('stroke-dashoffset', '0');
         circle.setAttribute('transform', `rotate(${rotationAngle} 100 100)`);
         circle.setAttribute('class', 'chart-sector');
         
-        // Tooltip description
         const titleTag = document.createElementNS('http://www.w3.org/2000/svg', 'title');
         titleTag.textContent = `${category}: ${formatCurrency(amt)} (${percentage.toFixed(1)}%)`;
         circle.appendChild(titleTag);
         
         svg.appendChild(circle);
-
         cumPercentage += percentage;
 
-        // Add legend element
         const legendDiv = document.createElement('div');
         legendDiv.className = 'legend-item';
         legendDiv.innerHTML = `
@@ -545,12 +539,11 @@ function renderCategoryDonutChart() {
     });
 }
 
-// Render Weekly Earnings vs Spendings comparative Bar Chart
 function renderTrendsBarChart() {
     const svg = document.getElementById('trends-bar-chart');
+    if (!svg) return;
     svg.innerHTML = '';
 
-    // Calculate details for the last 7 calendar days
     const dailyStats = [];
     const today = new Date();
     
@@ -559,22 +552,17 @@ function renderTrendsBarChart() {
         d.setDate(today.getDate() - i);
         const dateStr = d.toISOString().split('T')[0];
         
-        // Sum earnings & spendings for this date
         let dayEarning = 0;
         let daySpending = 0;
 
         state.transactions.forEach(tx => {
             if (tx.date === dateStr) {
                 const amt = parseFloat(tx.amount) || 0;
-                if (tx.type === 'earning') {
-                    dayEarning += amt;
-                } else {
-                    daySpending += amt;
-                }
+                if (tx.type === 'earning') dayEarning += amt;
+                else daySpending += amt;
             }
         });
 
-        // Label formatting: e.g. "Mon"
         const label = d.toLocaleDateString('en-US', { weekday: 'short' });
         dailyStats.push({
             date: dateStr,
@@ -584,33 +572,25 @@ function renderTrendsBarChart() {
         });
     }
 
-    // Find max value to scale chart
-    let maxVal = 50; // Minimum scaling standard
+    let maxVal = 50;
     dailyStats.forEach(stat => {
         if (stat.earning > maxVal) maxVal = stat.earning;
         if (stat.spending > maxVal) maxVal = stat.spending;
     });
+    maxVal *= 1.15;
 
-    // Add extra padding to maxVal
-    maxVal = maxVal * 1.15;
-
-    // SVG parameters
     const svgWidth = 350;
-    const svgHeight = 200;
     const chartHeight = 150;
-    const yOffset = 20; // Top padding
-    const xStart = 40; // Left padding for Y Axis
+    const yOffset = 20;
+    const xStart = 40;
     const axisWidth = svgWidth - xStart - 10;
     const colWidth = axisWidth / 7;
     const barWidth = Math.max(4, colWidth * 0.3);
 
-    // Draw grid lines
-    const gridCount = 4;
-    for (let i = 0; i <= gridCount; i++) {
-        const yVal = yOffset + (chartHeight / gridCount) * i;
-        const gridValue = maxVal - (maxVal / gridCount) * i;
+    for (let i = 0; i <= 4; i++) {
+        const yVal = yOffset + (chartHeight / 4) * i;
+        const gridValue = maxVal - (maxVal / 4) * i;
 
-        // Draw horizontal line
         const gridLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         gridLine.setAttribute('x1', xStart.toString());
         gridLine.setAttribute('y1', yVal.toString());
@@ -620,7 +600,6 @@ function renderTrendsBarChart() {
         gridLine.setAttribute('stroke-width', '1');
         svg.appendChild(gridLine);
 
-        // Draw Y Axis Labels
         const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         labelText.setAttribute('x', (xStart - 8).toString());
         labelText.setAttribute('y', (yVal + 4).toString());
@@ -631,7 +610,6 @@ function renderTrendsBarChart() {
         svg.appendChild(labelText);
     }
 
-    // Render bars for each day
     dailyStats.forEach((stat, idx) => {
         const xCenter = xStart + (colWidth * idx) + (colWidth / 2);
         
@@ -644,7 +622,7 @@ function renderTrendsBarChart() {
         earnBar.setAttribute('width', barWidth.toString());
         earnBar.setAttribute('height', earnHeight.toString());
         earnBar.setAttribute('fill', '#10b981');
-        earnBar.setAttribute('rx', '2');
+        earnBar.setAttribute('rx', '3');
         earnBar.setAttribute('class', 'chart-sector');
         
         const earnTitle = document.createElementNS('http://www.w3.org/2000/svg', 'title');
@@ -661,7 +639,7 @@ function renderTrendsBarChart() {
         spendBar.setAttribute('width', barWidth.toString());
         spendBar.setAttribute('height', spendHeight.toString());
         spendBar.setAttribute('fill', '#f43f5e');
-        spendBar.setAttribute('rx', '2');
+        spendBar.setAttribute('rx', '3');
         spendBar.setAttribute('class', 'chart-sector');
 
         const spendTitle = document.createElementNS('http://www.w3.org/2000/svg', 'title');
@@ -669,23 +647,20 @@ function renderTrendsBarChart() {
         spendBar.appendChild(spendTitle);
         svg.appendChild(spendBar);
 
-        // Render X Axis Day Labels
+        // Label
         const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         labelText.setAttribute('x', xCenter.toString());
         labelText.setAttribute('y', (yOffset + chartHeight + 16).toString());
         labelText.setAttribute('fill', '#94a3b8');
         labelText.setAttribute('font-size', '11');
-        labelText.setAttribute('font-weight', '500');
+        labelText.setAttribute('font-weight', '600');
         labelText.setAttribute('text-anchor', 'middle');
         labelText.textContent = stat.label;
         svg.appendChild(labelText);
     });
 }
 
-// ==========================================================================
-// ACTIONS (ADD / DELETE)
-// ==========================================================================
-
+// Transactions Actions
 async function handleTransactionSubmit(e) {
     e.preventDefault();
 
@@ -696,11 +671,9 @@ async function handleTransactionSubmit(e) {
     const description = document.getElementById('tx-description').value.trim();
 
     if (!amount || !date || !category) return;
-
     const txPayload = { amount, type, category, description, date };
 
     if (state.user) {
-        // Sync with Python backend
         try {
             const response = await fetch(`${API_URL}/api/transactions`, {
                 method: 'POST',
@@ -712,33 +685,23 @@ async function handleTransactionSubmit(e) {
                 const data = await response.json();
                 state.transactions.unshift(data.transaction);
             } else {
-                alert("Failed to save transaction to cloud database.");
+                alert("Failed to save transaction to server.");
             }
         } catch (err) {
-            console.error("Cloud error, saving locally temporarily", err);
-            alert("Error connecting to server. Transaction was not saved.");
+            console.error("Cloud post error", err);
+            alert("Error connecting to server.");
             return;
         }
     } else {
-        // Guest mode Local Saving
-        const localTx = {
-            id: Date.now(), // Unique local ID
-            ...txPayload
-        };
+        const localTx = { id: Date.now(), ...txPayload };
         state.transactions.unshift(localTx);
         localStorage.setItem('bizledger_guest_txs', JSON.stringify(state.transactions));
     }
 
-    // Reset Form (keep date same for convenience, reset calculator state)
     document.getElementById('tx-amount').value = '';
     document.getElementById('tx-category').value = '';
     document.getElementById('tx-description').value = '';
-    state.calculator.displayValue = '0';
-    state.calculator.equation = '';
-    document.getElementById('calc-display').textContent = '0';
-    document.getElementById('calc-history').textContent = '';
 
-    // Re-render
     renderDashboard();
     populateCategoryFilters();
 }
@@ -754,15 +717,11 @@ async function deleteTransaction(id) {
 
                 if (response.ok) {
                     state.transactions = state.transactions.filter(tx => tx.id !== id);
-                } else {
-                    alert("Failed to delete transaction from database.");
                 }
             } catch (err) {
-                console.error("Network error deleting", err);
-                alert("Error connecting to server.");
+                console.error("Delete error", err);
             }
         } else {
-            // Local deletion
             state.transactions = state.transactions.filter(tx => tx.id !== id);
             localStorage.setItem('bizledger_guest_txs', JSON.stringify(state.transactions));
         }
@@ -771,14 +730,9 @@ async function deleteTransaction(id) {
         populateCategoryFilters();
     }
 }
-
-// Make delete function globally accessible (called via onclick attribute in HTML)
 window.deleteTransaction = deleteTransaction;
 
-// ==========================================================================
-// ARITHMETIC CALCULATOR CONTROLLER
-// ==========================================================================
-
+// Calculator Widget Logic
 function handleCalculatorInput(val) {
     if (!val) return;
     
@@ -793,7 +747,6 @@ function handleCalculatorInput(val) {
         const eq = state.calculator.equation;
         if (!eq) return;
 
-        // Perform safe evaluation by strictly validating character alphabet
         const safeRegex = /^[0-9+\-*/().\s]*$/;
         if (!safeRegex.test(eq)) {
             display.textContent = 'Error';
@@ -803,7 +756,6 @@ function handleCalculatorInput(val) {
         }
 
         try {
-            // Safe evaluation using Function context
             const result = new Function(`return (${eq})`)();
             const formattedResult = parseFloat(result.toFixed(4));
             
@@ -818,7 +770,6 @@ function handleCalculatorInput(val) {
             state.calculator.isReset = true;
         }
     } else {
-        // Appending input
         if (state.calculator.isReset && !['+', '-', '*', '/'].includes(val)) {
             state.calculator.equation = val;
             state.calculator.isReset = false;
@@ -836,15 +787,11 @@ function applyCalculatorResult() {
     const val = parseFloat(state.calculator.displayValue);
     if (!isNaN(val) && val > 0) {
         document.getElementById('tx-amount').value = val.toFixed(2);
-        // Collapse card
         document.getElementById('calculator-card').classList.add('collapsed');
     }
 }
 
-// ==========================================================================
-// AUTHENTICATION SYSTEM (MODAL CONTROLLER)
-// ==========================================================================
-
+// Auth Dialog Logic
 function showAuthModal(show) {
     const modal = document.getElementById('auth-modal');
     if (show) {
@@ -857,14 +804,14 @@ function showAuthModal(show) {
 
 function clearAuthErrors() {
     const banner = document.getElementById('auth-error');
-    banner.classList.add('hidden');
+    if (banner) banner.classList.add('hidden');
 }
 
 function showAuthError(msg) {
     const banner = document.getElementById('auth-error');
     const msgSpan = document.getElementById('auth-error-msg');
-    msgSpan.textContent = msg;
-    banner.classList.remove('hidden');
+    if (msgSpan) msgSpan.textContent = msg;
+    if (banner) banner.classList.remove('hidden');
 }
 
 async function handleAuthSubmit(e) {
@@ -887,29 +834,22 @@ async function handleAuthSubmit(e) {
         const data = await response.json();
 
         if (response.ok) {
-            // Save Token
             localStorage.setItem('bizledger_token', data.token);
             state.token = data.token;
             setAuthState(data.user);
 
-            // Sync guest transactions
             await syncGuestTransactions();
-
-            // Load all user database transactions
             await loadTransactions();
-
-            // Close modal
             showAuthModal(false);
             
-            // Reset input values
             document.getElementById('auth-email').value = '';
             document.getElementById('auth-password').value = '';
         } else {
-            showAuthError(data.error || "Authentication failed. Please check credentials.");
+            showAuthError(data.error || "Authentication failed.");
         }
     } catch (err) {
-        console.error("Auth server connection failed:", err);
-        showAuthError("Server is offline or unreachable. Please try again later.");
+        console.error("Auth fetch failed:", err);
+        showAuthError("Server is offline or unreachable.");
     }
 }
 
@@ -920,24 +860,16 @@ async function handleLogout() {
                 method: 'POST',
                 headers: getHeaders()
             });
-        } catch (e) {
-            console.error("Logout request error", e);
-        }
+        } catch (e) {}
 
-        // Clean client state
         localStorage.removeItem('bizledger_token');
         state.token = null;
         setAuthState(null);
-
-        // Load empty guest state
         await loadTransactions();
     }
 }
 
-// ==========================================================================
-// STRING & NUMBER FORMATTING HELPERS
-// ==========================================================================
-
+// Helpers
 function formatCurrency(val) {
     const num = parseFloat(val);
     if (isNaN(num)) return '$0.00';
@@ -960,11 +892,8 @@ function formatDate(dateStr) {
 
 function abbreviateNumber(value) {
     const num = Math.abs(value);
-    if (num >= 1e6) {
-        return (value / 1e6).toFixed(1) + 'M';
-    } else if (num >= 1e3) {
-        return (value / 1e3).toFixed(1) + 'K';
-    }
+    if (num >= 1e6) return (value / 1e6).toFixed(1) + 'M';
+    if (num >= 1e3) return (value / 1e3).toFixed(1) + 'K';
     return Math.round(value).toString();
 }
 

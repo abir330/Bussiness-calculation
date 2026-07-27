@@ -3,298 +3,363 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BizLedger - Premium Finance & Earning Tracker</title>
+    <title>Traker - Business Expense & Earning Dashboard</title>
     <!-- Google Fonts: Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <!-- FontAwesome for icons -->
+    <!-- FontAwesome for modern icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
-    <div class="app-container">
-        <!-- Navigation Header -->
-        <header class="main-header glass">
-            <div class="logo">
-                <i class="fa-solid fa-chart-line-up logo-icon"></i>
-                <span class="logo-text">Biz<span class="highlight">Ledger</span></span>
-            </div>
-            
-            <div class="header-actions">
-                <!-- Sync status pill -->
-                <div id="sync-status" class="status-pill offline">
-                    <i class="fa-solid fa-cloud-arrow-up status-icon"></i>
-                    <span id="sync-text">Guest Mode (Local)</span>
+<body class="traker-theme">
+    <div class="app-layout">
+        
+        <!-- LEFT SIDEBAR NAVIGATION -->
+        <aside class="sidebar glass-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon-wrapper">
+                    <i class="fa-solid fa-chart-simple brand-icon"></i>
                 </div>
-                
-                <!-- Authentication control -->
-                <div id="auth-section">
-                    <button id="auth-btn" class="btn btn-secondary">
-                        <i class="fa-solid fa-user-lock"></i>
-                        <span>Sign In</span>
-                    </button>
-                    <div id="user-profile" class="user-profile hidden">
-                        <span id="user-email" class="email-display"></span>
-                        <button id="logout-btn" class="btn btn-icon btn-logout" title="Sign Out">
-                            <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="brand-name">Traker<span class="brand-accent">.io</span></span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">MAIN MENU</div>
+                <a href="#dashboard" class="nav-item active">
+                    <i class="fa-solid fa-house-window nav-icon"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#ledger-section" class="nav-item">
+                    <i class="fa-solid fa-receipt nav-icon"></i>
+                    <span>Ledger</span>
+                </a>
+                <a href="#analytics-section" class="nav-item">
+                    <i class="fa-solid fa-chart-pie nav-icon"></i>
+                    <span>Analytics</span>
+                </a>
+                <button type="button" id="sidebar-calc-btn" class="nav-item btn-nav-link">
+                    <i class="fa-solid fa-calculator nav-icon"></i>
+                    <span>Calculator</span>
+                </button>
+
+                <div class="nav-section-title">ACCOUNT</div>
+                <a href="#auth-section" id="sidebar-auth-link" class="nav-item">
+                    <i class="fa-solid fa-user-gear nav-icon"></i>
+                    <span>Account Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card glass">
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-user-astronaut"></i>
+                    </div>
+                    <div class="user-details">
+                        <span id="sidebar-user-email" class="user-email">Guest User</span>
+                        <span id="sidebar-user-role" class="user-role">Offline Local Mode</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE CONTENT -->
+        <div class="main-wrapper">
+            
+            <!-- TOP HEADER NAVBAR -->
+            <header class="top-header glass">
+                <div class="header-welcome">
+                    <h1 class="welcome-heading">Welcome Back 👋</h1>
+                    <p class="welcome-subtext">Here is your daily business earnings & spendings summary</p>
+                </div>
+
+                <div class="header-actions">
+                    <!-- Global Search Bar -->
+                    <div class="global-search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search transactions...">
+                        <span class="shortcut-chip">Ctrl+K</span>
+                    </div>
+
+                    <!-- Sync Status Pill -->
+                    <div id="sync-status" class="status-pill offline">
+                        <i class="fa-solid fa-cloud-arrow-up status-icon"></i>
+                        <span id="sync-text">Guest Mode</span>
+                    </div>
+
+                    <!-- User Auth Button / Profile -->
+                    <div id="auth-section">
+                        <button id="auth-btn" class="btn btn-primary btn-glow">
+                            <i class="fa-solid fa-user-lock"></i>
+                            <span>Sign In</span>
                         </button>
+                        <div id="user-profile" class="user-profile hidden">
+                            <span id="user-email" class="email-display"></span>
+                            <button id="logout-btn" class="btn btn-icon btn-logout" title="Sign Out">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </header>
+            </header>
 
-        <!-- Main Dashboard Layout -->
-        <main class="dashboard-grid">
-            
-            <!-- COLUMN 1: METRICS SUMMARY (SPANNING FULL WIDTH TOP) -->
-            <section class="metrics-row">
-                <!-- Net Balance -->
-                <div class="metric-card glass card-balance">
-                    <div class="card-glow"></div>
-                    <div class="metric-info">
-                        <span class="metric-label">Net Balance</span>
-                        <h2 id="total-balance" class="metric-value">$0.00</h2>
+            <!-- DASHBOARD CONTENT GRID -->
+            <main class="dashboard-body">
+                
+                <!-- SECTION 1: HERO KPI METRIC CARDS -->
+                <section class="hero-kpi-grid">
+                    
+                    <!-- Total Balance Card -->
+                    <div class="kpi-card card-hero-balance glass">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Total Net Balance</span>
+                            <span class="kpi-badge badge-neutral"><i class="fa-solid fa-arrow-trend-up"></i> Active</span>
+                        </div>
+                        <div class="kpi-body">
+                            <h2 id="total-balance" class="kpi-value">$0.00</h2>
+                            <p class="kpi-subtext">Real-time ledger net standing</p>
+                        </div>
+                        <div class="kpi-footer">
+                            <button type="button" id="quick-add-btn" class="btn btn-sm btn-white">
+                                <i class="fa-solid fa-plus"></i> Add Transaction
+                            </button>
+                        </div>
                     </div>
-                    <div class="metric-icon">
-                        <i class="fa-solid fa-wallet"></i>
-                    </div>
-                </div>
 
-                <!-- Total Earnings -->
-                <div class="metric-card glass card-earning">
-                    <div class="card-glow"></div>
-                    <div class="metric-info">
-                        <span class="metric-label">Total Earnings</span>
-                        <h2 id="total-earnings" class="metric-value">$0.00</h2>
-                    </div>
-                    <div class="metric-icon">
-                        <i class="fa-solid fa-arrow-trend-up"></i>
-                    </div>
-                </div>
-
-                <!-- Total Spendings -->
-                <div class="metric-card glass card-spending">
-                    <div class="card-glow"></div>
-                    <div class="metric-info">
-                        <span class="metric-label">Total Spendings</span>
-                        <h2 id="total-spendings" class="metric-value">$0.00</h2>
-                    </div>
-                    <div class="metric-icon">
-                        <i class="fa-solid fa-arrow-trend-down"></i>
-                    </div>
-                </div>
-            </section>
-
-            <!-- COLUMN 2: INPUTS (Transaction Form & Calculator) -->
-            <section class="left-column">
-                <!-- Transaction Form Card -->
-                <div class="dashboard-card glass">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-circle-plus"></i> Add Transaction</h3>
-                    </div>
-                    <div class="card-body">
-                        <form id="transaction-form" autocomplete="off">
-                            <div class="form-group-toggle">
-                                <label class="toggle-btn-label">
-                                    <input type="radio" name="tx-type" value="earning" checked>
-                                    <span class="toggle-btn text-earning">
-                                        <i class="fa-solid fa-circle-arrow-up"></i> Earning
-                                    </span>
-                                </label>
-                                <label class="toggle-btn-label">
-                                    <input type="radio" name="tx-type" value="spending">
-                                    <span class="toggle-btn text-spending">
-                                        <i class="fa-solid fa-circle-arrow-down"></i> Spending
-                                    </span>
-                                </label>
+                    <!-- Total Earnings Card -->
+                    <div class="kpi-card card-earning glass">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Total Earnings</span>
+                            <div class="kpi-icon icon-earning">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
                             </div>
+                        </div>
+                        <div class="kpi-body">
+                            <h2 id="total-earnings" class="kpi-value text-earning">$0.00</h2>
+                            <p class="kpi-subtext"><span class="text-earning font-semibold"><i class="fa-solid fa-caret-up"></i> Income</span> recorded</p>
+                        </div>
+                    </div>
 
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="tx-amount">Amount ($)</label>
-                                    <div class="amount-input-wrapper">
-                                        <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="0.00">
-                                        <button type="button" id="calc-toggle-btn" class="btn-calc-input" title="Open Calculator">
-                                            <i class="fa-solid fa-calculator"></i>
-                                        </button>
+                    <!-- Total Spendings Card -->
+                    <div class="kpi-card card-spending glass">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Total Spendings</span>
+                            <div class="kpi-icon icon-spending">
+                                <i class="fa-solid fa-arrow-trend-down"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-body">
+                            <h2 id="total-spendings" class="kpi-value text-spending">$0.00</h2>
+                            <p class="kpi-subtext"><span class="text-spending font-semibold"><i class="fa-solid fa-caret-down"></i> Expenses</span> recorded</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: INPUT FORM & ANALYTICS GRID -->
+                <section class="middle-grid">
+                    
+                    <!-- COLUMN 1: TRANSACTION FORM & CALCULATOR -->
+                    <div class="middle-left-col">
+                        <!-- Add Transaction Card -->
+                        <div class="dashboard-card glass">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-circle-plus"></i> New Transaction</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="transaction-form" autocomplete="off">
+                                    <div class="form-group-toggle">
+                                        <label class="toggle-btn-label">
+                                            <input type="radio" name="tx-type" value="earning" checked>
+                                            <span class="toggle-btn text-earning">
+                                                <i class="fa-solid fa-circle-arrow-up"></i> Earning
+                                            </span>
+                                        </label>
+                                        <label class="toggle-btn-label">
+                                            <input type="radio" name="tx-type" value="spending">
+                                            <span class="toggle-btn text-spending">
+                                                <i class="fa-solid fa-circle-arrow-down"></i> Spending
+                                            </span>
+                                        </label>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="tx-amount">Amount ($)</label>
+                                            <div class="amount-input-wrapper">
+                                                <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="0.00">
+                                                <button type="button" id="calc-toggle-btn" class="btn-calc-input" title="Open Quick Calculator">
+                                                    <i class="fa-solid fa-calculator"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="tx-date">Date</label>
+                                            <input type="date" id="tx-date" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="tx-category">Category</label>
+                                        <div class="select-editable-wrapper">
+                                            <input type="text" id="tx-category" list="category-options" placeholder="Select or type category..." required>
+                                            <datalist id="category-options">
+                                                <!-- Dynamic items via app.js -->
+                                            </datalist>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="tx-description">Description (Optional)</label>
+                                        <input type="text" id="tx-description" placeholder="e.g. Sales invoice #104, office rent">
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-full-width btn-glow">
+                                        <i class="fa-solid fa-floppy-disk"></i> Save Transaction
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Quick Calculator Widget (Collapsible) -->
+                        <div id="calculator-card" class="dashboard-card glass calculator-card collapsed">
+                            <div class="card-header calc-header">
+                                <h3><i class="fa-solid fa-calculator"></i> Quick Calculator</h3>
+                                <button type="button" id="calc-close-btn" class="btn-close-calc">
+                                    <i class="fa-solid fa-chevron-up"></i>
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="calc-screen-container">
+                                    <div id="calc-history" class="calc-history"></div>
+                                    <div id="calc-display" class="calc-display">0</div>
+                                </div>
+                                <div class="calc-buttons">
+                                    <button type="button" class="btn-calc" data-val="C">C</button>
+                                    <button type="button" class="btn-calc" data-val="(">(</button>
+                                    <button type="button" class="btn-calc" data-val=")">)</button>
+                                    <button type="button" class="btn-calc btn-op" data-val="/">/</button>
+
+                                    <button type="button" class="btn-calc btn-num" data-val="7">7</button>
+                                    <button type="button" class="btn-calc btn-num" data-val="8">8</button>
+                                    <button type="button" class="btn-calc btn-num" data-val="9">9</button>
+                                    <button type="button" class="btn-calc btn-op" data-val="*">*</button>
+
+                                    <button type="button" class="btn-calc btn-num" data-val="4">4</button>
+                                    <button type="button" class="btn-calc btn-num" data-val="5">5</button>
+                                    <button type="button" class="btn-calc btn-num" data-val="6">6</button>
+                                    <button type="button" class="btn-calc btn-op" data-val="-">-</button>
+
+                                    <button type="button" class="btn-calc btn-num" data-val="1">1</button>
+                                    <button type="button" class="btn-calc btn-num" data-val="2">2</button>
+                                    <button type="button" class="btn-calc btn-num" data-val="3">3</button>
+                                    <button type="button" class="btn-calc btn-op" data-val="+">+</button>
+
+                                    <button type="button" class="btn-calc btn-num" data-val="0">0</button>
+                                    <button type="button" class="btn-calc" data-val=".">.</button>
+                                    <button type="button" class="btn-calc btn-equals" data-val="=">=</button>
+                                    <button type="button" class="btn-calc btn-apply" id="calc-apply-btn" title="Use result in Amount field">
+                                        <i class="fa-solid fa-arrow-turn-down"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 2: ANALYTICS & VISUALIZATIONS -->
+                    <div id="analytics-section" class="middle-right-col">
+                        <div class="dashboard-card glass">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-pie"></i> Visual Insights</h3>
+                            </div>
+                            <div class="card-body charts-body">
+                                <!-- Chart Switcher Tabs -->
+                                <div class="chart-tabs">
+                                    <button class="chart-tab active" data-chart="categories">Category Breakdown</button>
+                                    <button class="chart-tab" data-chart="trends">7-Day Trends</button>
+                                </div>
+
+                                <!-- Donut Chart Container -->
+                                <div id="chart-categories-container" class="chart-container active">
+                                    <div class="chart-wrapper">
+                                        <svg id="category-donut-chart" viewBox="0 0 200 200" width="100%" height="100%">
+                                            <!-- Generated dynamically by app.js -->
+                                        </svg>
+                                        <div class="donut-center">
+                                            <span class="donut-title">Earning</span>
+                                            <span id="donut-center-val" class="donut-value">$0.00</span>
+                                        </div>
+                                    </div>
+                                    <div id="category-legend" class="chart-legend">
+                                        <!-- Dynamic legend -->
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="tx-date">Date</label>
-                                    <input type="date" id="tx-date" required>
+                                <!-- Trends Bar Chart Container -->
+                                <div id="chart-trends-container" class="chart-container">
+                                    <div class="chart-wrapper">
+                                        <svg id="trends-bar-chart" viewBox="0 0 350 200" width="100%" height="100%">
+                                            <!-- Generated dynamically by app.js -->
+                                        </svg>
+                                    </div>
+                                    <div class="chart-legend trends-legend">
+                                        <div class="legend-item"><span class="legend-color color-earning"></span> Earnings</div>
+                                        <div class="legend-item"><span class="legend-color color-spending"></span> Spendings</div>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </section>
 
-                            <div class="form-group">
-                                <label for="tx-category">Category</label>
-                                <div class="select-editable-wrapper">
-                                    <input type="text" id="tx-category" list="category-options" placeholder="Select or type category..." required>
-                                    <datalist id="category-options">
-                                        <!-- Will be dynamically populated by app.js based on Earning/Spending selected -->
-                                    </datalist>
+                <!-- SECTION 3: TRANSACTION LEDGER TABLE -->
+                <section id="ledger-section" class="bottom-section">
+                    <div class="dashboard-card glass">
+                        <div class="card-header history-header">
+                            <div class="header-left">
+                                <h3><i class="fa-solid fa-list-check"></i> Transaction Ledger</h3>
+                            </div>
+                            <div class="header-right">
+                                <div class="filter-controls">
+                                    <select id="filter-type" class="filter-select">
+                                        <option value="all">All Types</option>
+                                        <option value="earning">Earnings Only</option>
+                                        <option value="spending">Spendings Only</option>
+                                    </select>
+                                    <select id="filter-category" class="filter-select">
+                                        <option value="all">All Categories</option>
+                                    </select>
                                 </div>
                             </div>
-
-                            <div class="form-group">
-                                <label for="tx-description">Description (Optional)</label>
-                                <input type="text" id="tx-description" placeholder="e.g. Client invoice #301, office supply">
-                            </div>
-
-                            <button type="submit" class="btn btn-primary btn-full-width">
-                                <i class="fa-solid fa-floppy-disk"></i> Save Transaction
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Calculator Widget Card -->
-                <div id="calculator-card" class="dashboard-card glass calculator-card collapsed">
-                    <div class="card-header calc-header">
-                        <h3><i class="fa-solid fa-calculator"></i> Quick Calculator</h3>
-                        <button type="button" id="calc-close-btn" class="btn-close-calc">
-                            <i class="fa-solid fa-chevron-up"></i>
-                        </button>
-                    </div>
-                    <div class="card-body">
-                        <div class="calc-screen-container">
-                            <div id="calc-history" class="calc-history"></div>
-                            <div id="calc-display" class="calc-display">0</div>
                         </div>
-                        <div class="calc-buttons">
-                            <button type="button" class="btn-calc" data-val="C">C</button>
-                            <button type="button" class="btn-calc" data-val="(">(</button>
-                            <button type="button" class="btn-calc" data-val=")">)</button>
-                            <button type="button" class="btn-calc btn-op" data-val="/">/</button>
-
-                            <button type="button" class="btn-calc btn-num" data-val="7">7</button>
-                            <button type="button" class="btn-calc btn-num" data-val="8">8</button>
-                            <button type="button" class="btn-calc btn-num" data-val="9">9</button>
-                            <button type="button" class="btn-calc btn-op" data-val="*">*</button>
-
-                            <button type="button" class="btn-calc btn-num" data-val="4">4</button>
-                            <button type="button" class="btn-calc btn-num" data-val="5">5</button>
-                            <button type="button" class="btn-calc btn-num" data-val="6">6</button>
-                            <button type="button" class="btn-calc btn-op" data-val="-">-</button>
-
-                            <button type="button" class="btn-calc btn-num" data-val="1">1</button>
-                            <button type="button" class="btn-calc btn-num" data-val="2">2</button>
-                            <button type="button" class="btn-calc btn-num" data-val="3">3</button>
-                            <button type="button" class="btn-calc btn-op" data-val="+">+</button>
-
-                            <button type="button" class="btn-calc btn-num" data-val="0">0</button>
-                            <button type="button" class="btn-calc" data-val=".">.</button>
-                            <button type="button" class="btn-calc btn-equals" data-val="=">=</button>
-                            <button type="button" class="btn-calc btn-apply" id="calc-apply-btn" title="Use result in Amount field">
-                                <i class="fa-solid fa-arrow-turn-down"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- COLUMN 3: ANALYTICS (SVG Charts) -->
-            <section class="right-column">
-                <!-- Analytics Card -->
-                <div class="dashboard-card glass">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-chart-pie"></i> Visual Insights</h3>
-                    </div>
-                    <div class="card-body charts-body">
-                        <!-- Chart Selection Tabs -->
-                        <div class="chart-tabs">
-                            <button class="chart-tab active" data-chart="categories">Category Split</button>
-                            <button class="chart-tab" data-chart="trends">Earning vs Spending</button>
-                        </div>
-
-                        <!-- Categories Pie/Donut Chart Container -->
-                        <div id="chart-categories-container" class="chart-container active">
-                            <div class="chart-wrapper">
-                                <svg id="category-donut-chart" viewBox="0 0 200 200" width="100%" height="100%">
-                                    <!-- Dynamic donut segments populated by app.js -->
-                                </svg>
-                                <div class="donut-center">
-                                    <span class="donut-title">Earning</span>
-                                    <span id="donut-center-val" class="donut-value">$0.00</span>
-                                </div>
-                            </div>
-                            <!-- Category legend list -->
-                            <div id="category-legend" class="chart-legend">
-                                <!-- Legend dynamic generation -->
-                            </div>
-                        </div>
-
-                        <!-- Trends Bar Chart Container -->
-                        <div id="chart-trends-container" class="chart-container">
-                            <div class="chart-wrapper">
-                                <svg id="trends-bar-chart" viewBox="0 0 350 200" width="100%" height="100%">
-                                    <!-- Dynamic bar chart elements generated by app.js -->
-                                </svg>
-                            </div>
-                            <div class="chart-legend trends-legend">
-                                <div class="legend-item"><span class="legend-color color-earning"></span> Earnings</div>
-                                <div class="legend-item"><span class="legend-color color-spending"></span> Spendings</div>
+                        <div class="card-body table-body">
+                            <div class="table-responsive">
+                                <table class="ledger-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th>Category</th>
+                                            <th>Description</th>
+                                            <th class="text-right">Amount</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ledger-rows">
+                                        <tr class="empty-state-row">
+                                            <td colspan="6" class="text-center empty-state">
+                                                <i class="fa-solid fa-receipt empty-icon"></i>
+                                                <p>No transactions found. Add a transaction above to get started!</p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
-                </div>
-            </section>
-
-            <!-- COLUMN 4: HISTORY (Full-width table) -->
-            <section class="bottom-row">
-                <div class="dashboard-card glass">
-                    <div class="card-header history-header">
-                        <div class="header-left">
-                            <h3><i class="fa-solid fa-list-check"></i> Transaction Ledger</h3>
-                        </div>
-                        <div class="header-right">
-                            <!-- Search & Filters -->
-                            <div class="filter-controls">
-                                <div class="search-box">
-                                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                                    <input type="text" id="search-input" placeholder="Search transactions...">
-                                </div>
-                                <select id="filter-type" class="filter-select">
-                                    <option value="all">All Types</option>
-                                    <option value="earning">Earnings Only</option>
-                                    <option value="spending">Spendings Only</option>
-                                </select>
-                                <select id="filter-category" class="filter-select">
-                                    <option value="all">All Categories</option>
-                                    <!-- Populated dynamically -->
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body table-body">
-                        <div class="table-responsive">
-                            <table class="ledger-table">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Type</th>
-                                        <th>Category</th>
-                                        <th>Description</th>
-                                        <th class="text-right">Amount</th>
-                                        <th class="text-center">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="ledger-rows">
-                                    <!-- Rendered dynamically -->
-                                    <tr class="empty-state-row">
-                                        <td colspan="6" class="text-center empty-state">
-                                            <i class="fa-solid fa-receipt empty-icon"></i>
-                                            <p>No transactions found. Add a transaction above to get started!</p>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
+                </section>
+            </main>
+        </div>
     </div>
 
     <!-- AUTHENTICATION DIALOG (Modal overlay) -->
@@ -302,7 +367,7 @@
         <div class="modal-card glass">
             <button id="modal-close" class="modal-close-btn">&times;</button>
             <div class="modal-header">
-                <h3 id="modal-title">Sign In to BizLedger</h3>
+                <h3 id="modal-title">Sign In to Traker</h3>
                 <p id="modal-subtitle">Sync your ledger data to the cloud securely.</p>
             </div>
             <div class="modal-body">
@@ -332,7 +397,7 @@
                         </div>
                     </div>
                     
-                    <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full-width">
+                    <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full-width btn-glow">
                         <span>Sign In</span>
                         <i class="fa-solid fa-arrow-right-to-bracket"></i>
                     </button>
